@@ -32,6 +32,11 @@
                                         <span class="space-number">{{ space.space_number }}</span>
                                         <i class="fas fa-check-circle status-icon"></i>
                                     </a>
+                                {% elif space.user_id == session.user_id %}
+                                    <div class="parking-space reserved" title="Your Reservation">
+                                        <span class="space-number">{{ space.space_number }}</span>
+                                        <i class="fas fa-car status-icon"></i>
+                                    </div>
                                 {% else %}
                                     <div class="parking-space taken" title="Occupied">
                                         <span class="space-number">{{ space.space_number }}</span>
@@ -52,6 +57,11 @@
                                         <span class="space-number">{{ space.space_number }}</span>
                                         <i class="fas fa-check-circle status-icon"></i>
                                     </a>
+                                {% elif space.user_id == session.user_id %}
+                                    <div class="parking-space reserved" title="Your Reservation">
+                                        <span class="space-number">{{ space.space_number }}</span>
+                                        <i class="fas fa-car status-icon"></i>
+                                    </div>
                                 {% else %}
                                     <div class="parking-space taken" title="Occupied">
                                         <span class="space-number">{{ space.space_number }}</span>
@@ -72,6 +82,11 @@
                                         <span class="space-number">{{ space.space_number }}</span>
                                         <i class="fas fa-check-circle status-icon"></i>
                                     </a>
+                                {% elif space.user_id == session.user_id %}
+                                    <div class="parking-space reserved" title="Your Reservation">
+                                        <span class="space-number">{{ space.space_number }}</span>
+                                        <i class="fas fa-car status-icon"></i>
+                                    </div>
                                 {% else %}
                                     <div class="parking-space taken" title="Occupied">
                                         <span class="space-number">{{ space.space_number }}</span>
@@ -90,6 +105,10 @@
                         <div class="d-flex align-items-center me-4">
                             <div class="legend-color free"></div>
                             <span>Available</span>
+                        </div>
+                        <div class="d-flex align-items-center me-4">
+                            <div class="legend-color reserved"></div>
+                            <span>Your Reservation</span>
                         </div>
                         <div class="d-flex align-items-center">
                             <div class="legend-color taken"></div>
@@ -167,6 +186,12 @@
     cursor: not-allowed;
 }
 
+.parking-space.reserved {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    cursor: pointer;
+}
+
 .space-number {
     font-size: 1.4rem;
     font-weight: 700;
@@ -185,6 +210,10 @@
 
 .parking-space.taken .status-icon {
     color: #ef4444;
+}
+
+.parking-space.reserved .status-icon {
+    color: #3b82f6;
 }
 
 .parking-aisle {
@@ -221,6 +250,11 @@
 .legend-color.taken {
     background: #fee2e2;
     border-color: #ef4444;
+}
+
+.legend-color.reserved {
+    background: #dbeafe;
+    border-color: #3b82f6;
 }
 
 @media (max-width: 768px) {

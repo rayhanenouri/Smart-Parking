@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, session
 from models import ParkingSpace, Reservation
+from datetime import datetime
 import qrcode
 from io import BytesIO
 import base64
@@ -12,7 +13,19 @@ def dashboard():
         flash('Please login first', 'danger')
         return redirect(url_for('auth.signin'))
     
+    # Get all parking spaces
     parking_spaces = ParkingSpace.get_all()
+    
+    # Get user's active reservations
+    user_reservations = Reservation.get_active_by_user(session.get('user_id'))
+    
+    # Mark spaces that are reserved by the current user
+    reserved_space_ids = [res['space_id'] for res in user_reservations]
+    
+    for space in parking_spaces:
+        if space['id'] in reserved_space_ids:
+            space['user_id'] = session.get('user_id')
+    
     return render_template('dashboard/home.html', parking_spaces=parking_spaces)
 
 @parking_bp.route('/reserve/<int:space_id>', methods=['GET', 'POST'])

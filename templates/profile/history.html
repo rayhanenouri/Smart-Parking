@@ -19,6 +19,7 @@
                                     <th>Start Time</th>
                                     <th>End Time</th>
                                     <th>Status</th>
+                                    <th>QR Code</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -35,10 +36,33 @@
                                                 <span class="badge bg-secondary">Expired</span>
                                             {% endif %}
                                         </td>
+                                        <td>
+                                            <button class="btn btn-outline-primary btn-sm qr-btn" data-qr-code="data:image/png;base64,{{ reservation.qr_code }}" data-reservation-id="{{ reservation.id }}">
+                                                <i class="fas fa-qrcode me-1"></i> View QR
+                                            </button>
+                                        </td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
+                    </div>
+                    <!-- Single Modal for QR Code -->
+                    <div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="qrModalLabel">QR Code for Reservation</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <img id="qrImage" src="" alt="QR Code" class="img-fluid" style="max-width: 200px;">
+                                    <p class="mt-3 text-muted">Scan this QR code at the parking entrance</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 {% else %}
                     <div class="text-center py-5">
@@ -64,5 +88,51 @@
     font-size: 0.9rem;
     padding: 6px 12px;
 }
+.btn-sm {
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    transition: all 0.2s ease;
+}
+.btn-sm:hover {
+    transform: translateY(-2px);
+}
+.modal-content {
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.modal-body img {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px;
+    background: #ffffff;
+}
 </style>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const qrButtons = document.querySelectorAll('.qr-btn');
+    const qrModal = document.getElementById('qrModal');
+    const qrImage = document.getElementById('qrImage');
+    const modalTitle = document.getElementById('qrModalLabel');
+
+    qrButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const qrCode = button.getAttribute('data-qr-code');
+            const reservationId = button.getAttribute('data-reservation-id');
+            qrImage.src = qrCode;
+            modalTitle.textContent = `QR Code for Reservation #${reservationId}`;
+            // Manually show the modal using Bootstrap's JS API
+            const modal = new bootstrap.Modal(qrModal);
+            modal.show();
+        });
+    });
+
+    // Ensure modal clears image when closed to prevent flash of old content
+    qrModal.addEventListener('hidden.bs.modal', () => {
+        qrImage.src = '';
+        modalTitle.textContent = 'QR Code for Reservation';
+    });
+});
+</script>
 {% endblock %}

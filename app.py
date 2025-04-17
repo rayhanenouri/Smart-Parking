@@ -1,14 +1,23 @@
-from flask import Flask, render_template, redirect, url_for
 import os
-from flask_mysqldb import MySQL
+from flask import Flask, render_template
+import pymysql
+import pymysql.cursors
 
-from config import Config  # Assure-toi que ce fichier s'appelle config.py
+from config import Config
 
-
-app = Flask(__name__)
+app = Flask(__name__)  
 app.config.from_object(Config)
-mysql = MySQL(app)
 
+# Set up the MySQL connection
+def get_db_connection():
+    connection = pymysql.connect(
+        host=app.config['MYSQL_HOST'],
+        user=app.config['MYSQL_USER'],
+        password=app.config['MYSQL_PASSWORD'],
+        database=app.config['MYSQL_DB'],
+        cursorclass=pymysql.cursors.DictCursor
+    )
+    return connection
 
 # Import and register blueprints
 from routes.auth import auth_bp
@@ -23,5 +32,5 @@ app.register_blueprint(profile_bp)
 def index():
     return render_template('index.html')
 
-if __name__ == '__main__':
+if __name__ == '__main__':  
     app.run(debug=True)
